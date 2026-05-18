@@ -7,6 +7,7 @@ import LoginScreen from './screens/LoginScreen'
 import RegisterScreen from './screens/RegisterScreen'
 import PracownikScreen from './screens/PracownikScreen'
 import KierownikScreen from './screens/KierownikScreen'
+import HRScreen from './screens/HRScreen'
 
 const Stack = createNativeStackNavigator()
 
@@ -30,18 +31,20 @@ export default function App() {
   }, [])
 
   async function pobierzRole(userId) {
-    const { data } = await supabase
-      .from('profile')
-      .select('rola')
-      .eq('id', userId)
-      .single()
-    setRola(data?.rola)
-    setLoading(false)
-  }
+  const { data, error } = await supabase
+    .from('profile')
+    .select('rola')
+    .eq('id', userId)
+    .single()
+  
+  console.log('pobrana rola:', data?.rola, 'błąd:', error)
+  setRola(data?.rola ?? 'pracownik')
+  setLoading(false)
+}
 
   if (loading) return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <ActivityIndicator size="large" />
+      <ActivityIndicator size="large" color="#4f46e5" />
     </View>
   )
 
@@ -55,6 +58,8 @@ export default function App() {
           </>
         ) : rola === 'kierownik' ? (
           <Stack.Screen name="Kierownik" component={KierownikScreen} />
+        ) : rola === 'hr' ? (
+          <Stack.Screen name="HR" component={HRScreen} />
         ) : (
           <Stack.Screen name="Pracownik" component={PracownikScreen} />
         )}
@@ -62,3 +67,4 @@ export default function App() {
     </NavigationContainer>
   )
 }
+
